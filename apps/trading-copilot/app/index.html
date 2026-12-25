@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NSE AI Paper-Trading Copilot</title>
+  <style>
+    :root { --bg:#0b1020; --card:#131a2e; --border:#232d4a; --text:#e6ecf8; --muted:#93a1c2; --green:#22c55e; --red:#ef4444; --amber:#f59e0b; --blue:#38bdf8; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; padding:18px 24px; border-bottom:1px solid var(--border); background:#0d1426; position:sticky; top:0; z-index:10; }
+    h1 { margin:0; font-size:1.15rem; font-weight:700; }
+    .sub { color:var(--muted); font-size:.82rem; }
+    button { background:linear-gradient(135deg,#0ea5e9,#2563eb); color:#fff; border:none; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; }
+    button:disabled { opacity:.5; cursor:wait; }
+    main { max-width:1280px; margin:0 auto; padding:20px 24px 48px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:20px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
+    .label { font-size:.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+    .val { font-size:1.35rem; font-weight:700; margin-top:4px; }
+    .pos { color:var(--green); } .neg { color:var(--red); } .warn { color:var(--amber); }
+    section { margin-top:20px; background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+    .sec-head { padding:12px 16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-weight:600; font-size:.95rem; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:.86rem; }
+    th,td { padding:10px 14px; border-bottom:1px solid #1b243f; text-align:left; vertical-align:top; }
+    th { color:var(--muted); font-weight:600; font-size:.76rem; text-transform:uppercase; }
+    .badge { padding:2px 8px; border-radius:999px; font-size:.72rem; font-weight:700; display:inline-block; }
+    .b-buy { background:rgba(34,197,94,.16); color:var(--green); }
+    .b-sell { background:rgba(239,68,68,.16); color:var(--red); }
+    .b-hold { background:rgba(148,163,184,.16); color:#cbd5e1; }
+    .thesis { color:var(--muted); font-size:.8rem; max-width:360px; }
+    .news-list { padding:8px 16px 14px; display:grid; gap:8px; }
+    .news-item a { color:var(--blue); text-decoration:none; font-size:.88rem; }
+    .news-item a:hover { text-decoration:underline; }
+    .empty { padding:18px 16px; color:var(--muted); font-size:.86rem; }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>NSE AI Paper-Trading Copilot</h1>
+    <div class="sub" id="status">Loading…</div>
+  </div>
+  <button id="scanBtn" onclick="triggerScan()">Run Market Scan Now</button>
+</header>
+<main>
+  <div class="grid" id="kpis"></div>
+
+  <section>
+    <div class="sec-head"><span>Open Mock Positions</span><span class="sub" id="openCount"></span></div>
+    <div class="table-wrap" id="openWrap"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span>Latest AI & Technical Signals</span><span class="sub">Free NSE data + local Ollama LLM</span></div>
+    <div class="table-wrap" id="sigWrap"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span>Closed Mock Trades (after Zerodha CNC fees)</span><span class="sub" id="closedCount"></span></div>
+    <div class="table-wrap" id="closedWrap"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span>Latest Indian Market News</span></div>
+    <div class="news-list" id="newsWrap"></div>
+  </section>
+</main>
+<script>
+const inr = v => '₹' + Number(v || 0).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+const cls = v => Number(v) > 0 ? 'pos' : Number(v) < 0 ? 'neg' : '';
+const bdg = a => `<span class="badge ${a==='BUY'?'b-buy':a==='SELL'?'b-sell':'b-hold'}">${a}</span>`;
+
+async function load() {
+  const res = await fetch('/api/dashboard');
+  const d = await res.json();
+  const s = d.summary;
+  document.getElementById('status').textContent =
+    (s.scanning ? 'Scanning markets now… ' : '') +
+    `Model: ${s.model} • Last scan: ${s.last_scan ? new Date(s.last_scan).toLocaleString() : 'pending'}`;
+  document.getElementById('scanBtn').disabled = s.scanning;
+
+  document.getElementById('kpis').innerHTML = [
+    ['Portfolio Equity', inr(s.equity), ''],
+    ['Total P&L', `${inr(s.total_pnl)} (${s.total_pnl_pct}%)`, cls(s.total_pnl)],
+    ['₹1,000 Equiv.', inr(s.inr_1000_equiv), cls(s.total_pnl)],
+    ['Cash Available', inr(s.cash), ''],
+    ['Unrealized P&L', inr(s.unrealized_pnl), cls(s.unrealized_pnl)],
+    ['Realized P&L', inr(s.realized_pnl), cls(s.realized_pnl)],
+    ['Win Rate', `${s.win_rate}%`, ''],
+  ].map(([l,v,c]) => `<div class="card"><div class="label">${l}</div><div class="val ${c}">${v}</div></div>`).join('');
+
+  document.getElementById('openCount').textContent = `${d.open_trades.length} open`;
+  document.getElementById('openWrap').innerHTML = d.open_trades.length ? `<table>
+    <tr><th>Symbol</th><th>Qty</th><th>Entry</th><th>Current</th><th>SL / Target</th><th>Unrealized</th><th>Thesis</th></tr>
+    ${d.open_trades.map(t => `<tr>
+      <td><b>${t.symbol.replace('.NS','')}</b></td>
+      <td>${t.qty}</td>
+      <td>${inr(t.entry_price)}</td>
+      <td>${inr(t.current_price)}</td>
+      <td>${inr(t.stop_loss)} / ${inr(t.target)}</td>
+      <td class="${cls(t.unrealized_pnl)}">${inr(t.unrealized_pnl)} (${t.unrealized_pct}%)</td>
+      <td class="thesis">${t.thesis || ''}</td>
+    </tr>`).join('')}</table>` : `<div class="empty">No open mock positions yet. Run a scan or wait for the next BUY signal.</div>`;
+
+  document.getElementById('sigWrap').innerHTML = d.signals.length ? `<table>
+    <tr><th>Symbol</th><th>Signal</th><th>Score</th><th>Price</th><th>RSI</th><th>SL / Target</th><th>LLM</th><th>Thesis</th></tr>
+    ${d.signals.map(x => `<tr>
+      <td><b>${x.symbol.replace('.NS','')}</b></td>
+      <td>${bdg(x.action)}</td>
+      <td>${x.score}</td>
+      <td>${inr(x.price)}</td>
+      <td>${x.rsi}</td>
+      <td>${inr(x.stop_loss)} / ${inr(x.target)}</td>
+      <td>${x.llm_sentiment || '-'}</td>
+      <td class="thesis">${x.thesis || ''}</td>
+    </tr>`).join('')}</table>` : `<div class="empty">Waiting for first market scan…</div>`;
+
+  document.getElementById('closedCount').textContent = `${d.closed_trades.length} closed`;
+  document.getElementById('closedWrap').innerHTML = d.closed_trades.length ? `<table>
+    <tr><th>Symbol</th><th>Qty</th><th>Entry → Exit</th><th>Fees</th><th>Net P&L</th><th>Reason</th></tr>
+    ${d.closed_trades.map(t => `<tr>
+      <td><b>${t.symbol.replace('.NS','')}</b></td>
+      <td>${t.qty}</td>
+      <td>${inr(t.entry_price)} → ${inr(t.exit_price)}</td>
+      <td>${inr(t.fees)}</td>
+      <td class="${cls(t.pnl)}">${inr(t.pnl)} (${t.pnl_pct}%)</td>
+      <td>${t.exit_reason || ''}</td>
+    </tr>`).join('')}</table>` : `<div class="empty">No closed mock trades yet.</div>`;
+
+  document.getElementById('newsWrap').innerHTML = d.news.length
+    ? d.news.map(n => `<div class="news-item"><span class="sub">[${n.source}]</span> <a href="${n.link}" target="_blank" rel="noopener">${n.title}</a></div>`).join('')
+    : `<div class="empty">No news fetched yet.</div>`;
+}
+
+async function triggerScan() {
+  document.getElementById('scanBtn').disabled = true;
+  await fetch('/api/scan', {method:'POST'});
+  setTimeout(load, 2000);
+}
+load();
+setInterval(load, 15000);
+</script>
+</body>
+</html>

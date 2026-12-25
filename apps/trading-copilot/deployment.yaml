@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trading-copilot
+  namespace: trading-copilot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: trading-copilot
+  template:
+    metadata:
+      labels:
+        app: trading-copilot
+    spec:
+      containers:
+        - name: app
+          image: python:3.12-slim
+          command:
+            - sh
+            - -c
+            - |
+              pip install --no-cache-dir fastapi uvicorn psycopg2-binary yfinance pandas numpy feedparser httpx &&
+              exec uvicorn main:app --app-dir /app --host 0.0.0.0 --port 8000
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: trading-db-secret
+          env:
+            - name: POSTGRES_HOST
+              value: postgres
+            - name: OLLAMA_URL
+              value: http://ollama:11434
+            - name: OLLAMA_MODEL
+              value: qwen2.5:7b
+            - name: STARTING_CASH
+              value: "100000"
+            - name: SCAN_INTERVAL_SEC
+              value: "1800"
+          volumeMounts:
+            - name: app-code
+              mountPath: /app
+      volumes:
+        - name: app-code
+          configMap:
+            name: trading-copilot-code
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: trading-copilot
+  namespace: trading-copilot
+spec:
+  selector:
+    app: trading-copilot
+  ports:
+    - port: 80
+      targetPort: 8000
+---
+# Exposes Trading Copilot at https://trade.tailfb3ebf.ts.net
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: trading-copilot-tailscale
+  namespace: trading-copilot
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - trade
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: trading-copilot
+                port:
+                  number: 80
