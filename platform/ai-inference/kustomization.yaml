@@ -3,5 +3,6 @@ kind: Kustomization
 namespace: ai-inference
 resources:
   - namespace.yaml
+  - ollama-qwen-alias.yaml
   - ollama-gemma.yaml
   - ollama-embed.yaml

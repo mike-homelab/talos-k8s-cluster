@@ -1,0 +1,15 @@
+# Zero-downtime shared alias so all apps address all 3 GPUs under ai-inference:
+#   - http://ollama-qwen.ai-inference.svc.cluster.local:11434  (RTX 5070 Ti, qwen3.5:9b, 32K)
+#   - http://ollama-gemma.ai-inference.svc.cluster.local:11434 (RTX 5060 Ti, gemma4:12b, 16K)
+#   - http://ollama-embed.ai-inference.svc.cluster.local:11434 (RTX 3060, bge-m3 + qwen3:4b, 8K)
+apiVersion: v1
+kind: Service
+metadata:
+  name: ollama-qwen
+  namespace: ai-inference
+spec:
+  type: ExternalName
+  externalName: ollama.trading-copilot.svc.cluster.local
+  ports:
+    - port: 11434
+      targetPort: 11434

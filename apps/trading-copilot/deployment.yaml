@@ -30,10 +30,20 @@ spec:
           env:
             - name: POSTGRES_HOST
               value: postgres
-            - name: OLLAMA_URL
-              value: http://ollama:11434
-            - name: OLLAMA_MODEL
+            - name: OLLAMA_QWEN_URL
+              value: http://ollama-qwen.ai-inference.svc.cluster.local:11434
+            - name: OLLAMA_QWEN_MODEL
               value: qwen3.5:9b
+            - name: OLLAMA_GEMMA_URL
+              value: http://ollama-gemma.ai-inference.svc.cluster.local:11434
+            - name: OLLAMA_GEMMA_MODEL
+              value: gemma4:12b
+            - name: OLLAMA_EMBED_URL
+              value: http://ollama-embed.ai-inference.svc.cluster.local:11434
+            - name: OLLAMA_EMBED_MODEL
+              value: bge-m3
+            - name: OLLAMA_CLASSIFY_MODEL
+              value: qwen3:4b
             - name: STARTING_CASH
               value: "100000"
             - name: SCAN_INTERVAL_SEC
