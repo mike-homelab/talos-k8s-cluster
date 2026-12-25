@@ -1,0 +1,49 @@
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: longhorn-ssd
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
+provisioner: driver.longhorn.io
+allowVolumeExpansion: true
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer
+parameters:
+  numberOfReplicas: "2"
+  staleReplicaTimeout: "30"
+  dataLocality: "best-effort"
+  fsType: "ext4"
+  diskSelector: "ssd"
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: longhorn-nvme
+provisioner: driver.longhorn.io
+allowVolumeExpansion: true
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer
+parameters:
+  numberOfReplicas: "2"
+  staleReplicaTimeout: "30"
+  dataLocality: "best-effort"
+  fsType: "ext4"
+  diskSelector: "nvme"
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: longhorn-hdd
+provisioner: driver.longhorn.io
+allowVolumeExpansion: true
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer
+parameters:
+  # All 3x 1 TB HDDs are currently on talos-exy-w81 (10.0.0.21).
+  # With replicaSoftAntiAffinity=true, 2 replicas land on 2 separate HDDs on that node.
+  numberOfReplicas: "2"
+  staleReplicaTimeout: "30"
+  dataLocality: "disabled"
+  fsType: "ext4"
+  diskSelector: "hdd"

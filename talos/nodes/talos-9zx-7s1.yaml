@@ -1,0 +1,6 @@
+# Control-Plane: talos-9zx-7s1 (10.0.0.26)
+# OS / SystemDisk (DO NOT TOUCH): /dev/sda (SSD 256GB, ES2NC032525152)
+#
+# Keep Longhorn storage/replicas off this control-plane node.
+# Small node: 4 vCPU / ~7.6 GiB RAM.
+{}

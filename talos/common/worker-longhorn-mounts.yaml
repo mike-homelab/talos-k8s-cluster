@@ -1,0 +1,19 @@
+# Common kubelet extraMounts required by Longhorn on Talos v1.14+ worker nodes.
+# Uses multi-document KubeletConfig (Omni v1.14 replaces legacy .machine.kubelet).
+apiVersion: v1alpha1
+kind: KubeletConfig
+extraMounts:
+  - destination: /var/lib/longhorn
+    type: bind
+    source: /var/lib/longhorn
+    options:
+      - bind
+      - rshared
+      - rw
+  - destination: /var/mnt
+    type: bind
+    source: /var/mnt
+    options:
+      - bind
+      - rshared
+      - rw

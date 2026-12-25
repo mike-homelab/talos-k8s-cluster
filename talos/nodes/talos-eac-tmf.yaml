@@ -1,0 +1,42 @@
+# Worker: talos-eac-tmf (10.0.0.40)
+# OS / SystemDisk (DO NOT TOUCH): /dev/sda (EVM25/128GB, ES1HN0925127103)
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: nvme-0
+provisioning:
+  diskSelector:
+    match: disk.serial == "24455X411160"
+  minSize: 450GB
+filesystem:
+  type: xfs
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: ssd-0
+provisioning:
+  diskSelector:
+    match: disk.wwid == "naa.500a0751e9985b1b"
+  minSize: 200GB
+filesystem:
+  type: xfs
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: ssd-1
+provisioning:
+  diskSelector:
+    match: disk.wwid == "naa.500a0751e998694a"
+  minSize: 200GB
+filesystem:
+  type: xfs
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: ssd-2
+provisioning:
+  diskSelector:
+    match: disk.wwid.contains("2025110801383")
+  minSize: 450GB
+filesystem:
+  type: xfs

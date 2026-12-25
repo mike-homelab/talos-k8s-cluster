@@ -1,0 +1,13 @@
+# Talos Image Factory Schematic for Longhorn support on Omni
+# Upload / select these extensions in your Omni Cluster Template machine class:
+#   - siderolabs/iscsi-tools
+#   - siderolabs/util-linux-tools
+#
+# Current cluster schematic (missing Longhorn extensions):
+#   bc44d25e24f55bc9611b0cc4ac8edbc5f2bb85683c34299f41de4fc9221fec56
+#
+customization:
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/iscsi-tools
+      - siderolabs/util-linux-tools

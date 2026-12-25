@@ -1,0 +1,20 @@
+# Longhorn Helm values for dev environment (minimum 2 replicas)
+defaultSettings:
+  # Use explicit node labels & annotations (node.longhorn.io/default-disks-config)
+  # so disk tiers (nvme, ssd, hdd) are fully GitOps-friendly.
+  createDefaultDiskLabeledNodes: true
+  defaultDataPath: /var/lib/longhorn
+  defaultReplicaCount: 2
+  storageOverProvisioningPercentage: 100
+  storageMinimalAvailablePercentage: 15
+  # Allows 2-replica HDD volumes on talos-exy-w81 to place replicas on separate disks.
+  replicaSoftAntiAffinity: true
+  replicaDiskSoftAntiAffinity: true
+  # Pin system-managed components away from control-plane if desired.
+  systemManagedComponentsNodeSelector: "node-role.kubernetes.io/worker:true"
+
+persistence:
+  defaultClass: false # Managed explicitly in storageclasses.yaml
+
+longhornUI:
+  replicas: 1

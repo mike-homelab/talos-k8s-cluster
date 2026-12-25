@@ -1,0 +1,27 @@
+spec:
+  allowScheduling: true
+  disks:
+    nvme-0:
+      allowScheduling: true
+      diskType: filesystem
+      evictionRequested: false
+      path: /var/mnt/nvme-0
+      storageReserved: 0
+      tags:
+        - nvme
+    ssd-0:
+      allowScheduling: true
+      diskType: filesystem
+      evictionRequested: false
+      path: /var/mnt/ssd-0
+      storageReserved: 0
+      tags:
+        - ssd
+    ssd-1:
+      allowScheduling: true
+      diskType: filesystem
+      evictionRequested: false
+      path: /var/mnt/ssd-1
+      storageReserved: 0
+      tags:
+        - ssd

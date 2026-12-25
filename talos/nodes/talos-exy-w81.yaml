@@ -1,0 +1,66 @@
+# Worker: talos-exy-w81 (10.0.0.21)
+# OS / SystemDisk (DO NOT TOUCH): /dev/sdd (EVM25/128GB, ES1HN0925127114)
+#
+# IMPORTANT:
+#   1. Ensure your Omni schematic includes siderolabs/iscsi-tools and siderolabs/util-linux-tools.
+#   2. Verify old data (e.g. ubuntu-vg/ubuntu-lv on nvme0n1) is wiped or safe to wipe before applying.
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: nvme-0
+provisioning:
+  diskSelector:
+    match: disk.serial == "FJB3N542212103E4G"
+  minSize: 200GB
+filesystem:
+  type: xfs
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: ssd-0
+provisioning:
+  diskSelector:
+    match: disk.wwid.contains("2025092801145")
+  minSize: 100GB
+filesystem:
+  type: xfs
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: ssd-1
+provisioning:
+  diskSelector:
+    match: disk.wwid == "naa.500a0751e9985aeb"
+  minSize: 200GB
+filesystem:
+  type: xfs
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: hdd-0
+provisioning:
+  diskSelector:
+    match: disk.wwid == "naa.5000c5009b94483a"
+  minSize: 900GB
+filesystem:
+  type: xfs
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: hdd-1
+provisioning:
+  diskSelector:
+    match: disk.wwid == "naa.5000cca766d92bcb"
+  minSize: 900GB
+filesystem:
+  type: xfs
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: hdd-2
+provisioning:
+  diskSelector:
+    match: disk.wwid == "naa.5000c500dc86de04"
+  minSize: 900GB
+filesystem:
+  type: xfs

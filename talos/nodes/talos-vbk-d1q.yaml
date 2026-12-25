@@ -1,0 +1,32 @@
+# Worker: talos-vbk-d1q (10.0.0.22)
+# OS / SystemDisk (DO NOT TOUCH): /dev/sdc (EVM25/128GB, ES1HN0925127150)
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: nvme-0
+provisioning:
+  diskSelector:
+    match: disk.serial == "24514D0ACAF1"
+  minSize: 900GB
+filesystem:
+  type: xfs
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: ssd-0
+provisioning:
+  diskSelector:
+    match: disk.wwid.contains("2025110801398")
+  minSize: 450GB
+filesystem:
+  type: xfs
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: ssd-1
+provisioning:
+  diskSelector:
+    match: disk.wwid == "naa.500a0751e9985831"
+  minSize: 200GB
+filesystem:
+  type: xfs

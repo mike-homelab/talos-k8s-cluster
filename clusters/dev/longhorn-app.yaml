@@ -1,0 +1,40 @@
+# Argo CD Application for Longhorn (Helm chart) + StorageClasses.
+# Update repoURL to your Git remote before applying dev-root.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: longhorn
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: default
+  sources:
+    - repoURL: https://charts.longhorn.io
+      chart: longhorn
+      targetRevision: 1.8.1
+      helm:
+        releaseName: longhorn
+        valueFiles:
+          - $values/platform/longhorn/values-dev.yaml
+    - repoURL: https://github.com/mike-homelab/talos-k8s-cluster.git
+      targetRevision: main
+      ref: values
+    - repoURL: https://github.com/mike-homelab/talos-k8s-cluster.git
+      targetRevision: main
+      path: platform/longhorn
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: longhorn-system
+  ignoreDifferences:
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+      jsonPointers:
+        - /status
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

@@ -1,0 +1,48 @@
+kind: Cluster
+name: homelab-kube-dc
+labels:
+  kube: ""
+kubernetes:
+  version: v1.37.4
+talos:
+  version: v1.14.8
+features:
+  disablePublicDiscoveryService: false
+---
+kind: ControlPlane
+machines:
+  - dcd165ec-bb3f-11e4-8c68-33d43c930e00
+---
+kind: Workers
+systemExtensions:
+  - siderolabs/iscsi-tools
+  - siderolabs/util-linux-tools
+machines:
+  - 815d6f62-248f-a7c0-38d1-a0ad9f17b281
+  - f82a825d-0a48-5fa1-1ef1-cc28aaa82ba7
+  - fbdf10c6-7d49-11e6-9c43-bc00004a0000
+---
+# talos-eac-tmf (10.0.0.40) - OS disk /dev/sda untouched
+kind: Machine
+name: 815d6f62-248f-a7c0-38d1-a0ad9f17b281
+patches:
+  - name: user-volumes-eac-tmf
+    file: nodes/talos-eac-tmf.yaml
+---
+# talos-9zx-7s1 (10.0.0.26) - Control Plane (no Longhorn disks)
+kind: Machine
+name: dcd165ec-bb3f-11e4-8c68-33d43c930e00
+---
+# talos-vbk-d1q (10.0.0.22) - OS disk /dev/sdc untouched
+kind: Machine
+name: f82a825d-0a48-5fa1-1ef1-cc28aaa82ba7
+patches:
+  - name: user-volumes-vbk-d1q
+    file: nodes/talos-vbk-d1q.yaml
+---
+# talos-7fq-v4s (10.0.0.21) - OS disk /dev/sdd untouched
+kind: Machine
+name: fbdf10c6-7d49-11e6-9c43-bc00004a0000
+patches:
+  - name: user-volumes-7fq-v4s
+    file: nodes/talos-exy-w81.yaml
