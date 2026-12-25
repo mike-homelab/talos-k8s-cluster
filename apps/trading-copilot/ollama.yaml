@@ -28,7 +28,7 @@ spec:
       labels:
         app: ollama
     spec:
-      # Pin Ollama to talos-vbk-d1q (RTX 5070 Ti, 16 GB VRAM)
+      # Pinned to talos-vbk-d1q (RTX 5070 Ti, 16 GB VRAM) for qwen3.5:9b
       nodeSelector:
         kubernetes.io/hostname: talos-vbk-d1q
       containers:
@@ -39,6 +39,15 @@ spec:
           env:
             - name: OLLAMA_KEEP_ALIVE
               value: "30m"
+            # Quantized KV cache + Flash Attention maximizes context headroom in 16 GB VRAM
+            - name: OLLAMA_FLASH_ATTENTION
+              value: "1"
+            - name: OLLAMA_KV_CACHE_TYPE
+              value: "q8_0"
+            - name: OLLAMA_NUM_PARALLEL
+              value: "2"
+            - name: OLLAMA_MAX_LOADED_MODELS
+              value: "1"
           resources:
             limits:
               nvidia.com/gpu: "1"

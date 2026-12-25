@@ -33,7 +33,7 @@ spec:
             - name: OLLAMA_URL
               value: http://ollama:11434
             - name: OLLAMA_MODEL
-              value: qwen2.5:7b
+              value: qwen3.5:9b
             - name: STARTING_CASH
               value: "100000"
             - name: SCAN_INTERVAL_SEC

@@ -1,0 +1,73 @@
+# Shared embedding & lightweight classifier service on RTX 3060 (12 GB VRAM)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ollama-embed-models
+  namespace: ai-inference
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-ssd
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ollama-embed
+  namespace: ai-inference
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: ollama-embed
+  template:
+    metadata:
+      labels:
+        app: ollama-embed
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: talos-7fq-v4s
+      containers:
+        - name: ollama
+          image: ollama/ollama:latest
+          ports:
+            - containerPort: 11434
+          env:
+            - name: OLLAMA_KEEP_ALIVE
+              value: "60m"
+            - name: OLLAMA_FLASH_ATTENTION
+              value: "1"
+            - name: OLLAMA_KV_CACHE_TYPE
+              value: "q8_0"
+            - name: OLLAMA_MAX_LOADED_MODELS
+              value: "2"
+          resources:
+            limits:
+              nvidia.com/gpu: "1"
+            requests:
+              nvidia.com/gpu: "1"
+              cpu: "2"
+              memory: "6Gi"
+          volumeMounts:
+            - name: models
+              mountPath: /root/.ollama
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: ollama-embed-models
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ollama-embed
+  namespace: ai-inference
+spec:
+  selector:
+    app: ollama-embed
+  ports:
+    - port: 11434
+      targetPort: 11434

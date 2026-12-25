@@ -1,0 +1,76 @@
+# Shared multimodal LLM service (image, voice, text) on RTX 5060 Ti (16 GB VRAM)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ollama-gemma-models
+  namespace: ai-inference
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-ssd
+  resources:
+    requests:
+      storage: 40Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ollama-gemma
+  namespace: ai-inference
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: ollama-gemma
+  template:
+    metadata:
+      labels:
+        app: ollama-gemma
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: talos-eac-tmf
+      containers:
+        - name: ollama
+          image: ollama/ollama:latest
+          ports:
+            - containerPort: 11434
+          env:
+            - name: OLLAMA_KEEP_ALIVE
+              value: "30m"
+            # Quantized KV cache + Flash Attention maximizes context headroom in 16 GB VRAM
+            - name: OLLAMA_FLASH_ATTENTION
+              value: "1"
+            - name: OLLAMA_KV_CACHE_TYPE
+              value: "q8_0"
+            - name: OLLAMA_NUM_PARALLEL
+              value: "2"
+            - name: OLLAMA_MAX_LOADED_MODELS
+              value: "1"
+          resources:
+            limits:
+              nvidia.com/gpu: "1"
+            requests:
+              nvidia.com/gpu: "1"
+              cpu: "2"
+              memory: "8Gi"
+          volumeMounts:
+            - name: models
+              mountPath: /root/.ollama
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: ollama-gemma-models
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ollama-gemma
+  namespace: ai-inference
+spec:
+  selector:
+    app: ollama-gemma
+  ports:
+    - port: 11434
+      targetPort: 11434
