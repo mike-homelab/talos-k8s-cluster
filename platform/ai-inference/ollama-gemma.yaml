@@ -38,7 +38,7 @@ spec:
             - containerPort: 11434
           env:
             - name: OLLAMA_KEEP_ALIVE
-              value: "30m"
+              value: "-1"
             # Quantized KV cache + Flash Attention maximizes context headroom in 16 GB VRAM
             - name: OLLAMA_FLASH_ATTENTION
               value: "1"
