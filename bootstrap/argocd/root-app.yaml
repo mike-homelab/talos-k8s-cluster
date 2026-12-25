@@ -11,7 +11,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/mike-homelab/talos-k8s-cluster.git
-    targetRevision: main
+    targetRevision: dev
     path: clusters/dev
   destination:
     server: https://kubernetes.default.svc

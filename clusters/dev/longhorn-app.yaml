@@ -18,10 +18,10 @@ spec:
         valueFiles:
           - $values/platform/longhorn/values-dev.yaml
     - repoURL: https://github.com/mike-homelab/talos-k8s-cluster.git
-      targetRevision: main
+      targetRevision: dev
       ref: values
     - repoURL: https://github.com/mike-homelab/talos-k8s-cluster.git
-      targetRevision: main
+      targetRevision: dev
       path: platform/longhorn
   destination:
     server: https://kubernetes.default.svc
