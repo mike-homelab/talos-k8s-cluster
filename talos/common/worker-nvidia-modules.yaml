@@ -1,0 +1,9 @@
+# Load NVIDIA open GPU kernel modules on Talos worker nodes.
+# Required for RTX 3060 (Ampere), RTX 5060 Ti & RTX 5070 Ti (Blackwell).
+machine:
+  kernel:
+    modules:
+      - name: nvidia
+      - name: nvidia_uvm
+      - name: nvidia_drm
+      - name: nvidia_modeset

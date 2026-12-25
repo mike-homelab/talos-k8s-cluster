@@ -17,6 +17,11 @@ kind: Workers
 systemExtensions:
   - siderolabs/iscsi-tools
   - siderolabs/util-linux-tools
+  - siderolabs/nvidia-open-gpu-kernel-modules-production
+  - siderolabs/nvidia-container-toolkit-production
+patches:
+  - name: nvidia-kernel-modules
+    file: common/worker-nvidia-modules.yaml
 machines:
   - 815d6f62-248f-a7c0-38d1-a0ad9f17b281
   - f82a825d-0a48-5fa1-1ef1-cc28aaa82ba7

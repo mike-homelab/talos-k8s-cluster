@@ -1,0 +1,27 @@
+# NVIDIA GPU Operator values for Talos Linux
+# Talos provides the kernel driver and container toolkit via system extensions:
+#   - siderolabs/nvidia-open-gpu-kernel-modules-production
+#   - siderolabs/nvidia-container-toolkit-production
+driver:
+  enabled: false
+
+toolkit:
+  enabled: false
+
+hostPaths:
+  driverInstallDir: /usr/local
+
+nfd:
+  enabled: true
+
+devicePlugin:
+  enabled: true
+
+gfd:
+  enabled: true
+
+dcgmExporter:
+  enabled: true
+
+migManager:
+  enabled: false
