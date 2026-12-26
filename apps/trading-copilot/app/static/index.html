@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NSE AI Trading Terminal v3</title>
+  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<header>
+  <div class="brand-group">
+    <div class="brand">📈 NSE AI Terminal <span class="badge b-hold">PAPER</span></div>
+    <nav>
+      <button class="nav-btn active" onclick="showPage('terminal', this)">Terminal</button>
+      <button class="nav-btn" onclick="showPage('news', this)">News</button>
+      <button class="nav-btn" onclick="showPage('testlab', this)">Test Lab</button>
+    </nav>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span id="mktPill" class="status-pill pill-closed">NSE CLOSED</span>
+    <div class="auto-meta" id="autoMeta">Auto-scan: Active</div>
+  </div>
+</header>
+
+<!-- PAGE 1: TERMINAL -->
+<div id="page-terminal" class="page active">
+  <div class="shell">
+    <aside class="wl">
+      <div class="wl-add">
+        <input id="wlInput" placeholder="Add NSE (e.g. TATASTEEL)" onkeydown="if(event.key==='Enter')addTicker()" />
+        <button onclick="addTicker()">+</button>
+      </div>
+      <div class="wl-list" id="wlList"></div>
+    </aside>
+
+    <main class="center">
+      <!-- TOP AI RECOMMENDATIONS CARD -->
+      <div class="rec-card">
+        <div class="rec-head">
+          <span>AI Recommendations (Paper Mode)</span>
+          <span class="chart-meta" id="recSub">Auto-updated during NSE hours</span>
+        </div>
+        <div class="rec-grid" id="recGrid">
+          <div class="chart-meta">Loading recommendations…</div>
+        </div>
+      </div>
+
+      <div class="chart-bar">
+        <div>
+          <span class="chart-title" id="chartSym">RELIANCE</span>
+          <span class="chart-meta" id="chartMeta"></span>
+        </div>
+        <div style="display:flex;gap:4px;">
+          <button class="ghost" onclick="setPeriod('1mo')">1M</button>
+          <button class="ghost" onclick="setPeriod('3mo')">3M</button>
+          <button class="ghost" onclick="setPeriod('6mo')">6M</button>
+          <button class="ghost" onclick="setPeriod('1y')">1Y</button>
+          <button class="ghost" onclick="setPeriod('2y')">2Y</button>
+        </div>
+      </div>
+      <div id="chart"></div>
+
+      <div class="tabs">
+        <div class="tab active" onclick="setTab('positions',this)">Positions</div>
+        <div class="tab" onclick="setTab('signals',this)">All Signals</div>
+        <div class="tab" onclick="setTab('closed',this)">Closed / Journal</div>
+      </div>
+      <div class="tab-body" id="tabBody"></div>
+    </main>
+
+    <aside class="right">
+      <div class="ticket">
+        <h3>Mock Order Ticket</h3>
+        <div class="row">
+          <button class="buy" id="btnBuy" onclick="setSide('BUY')">BUY</button>
+          <button class="ghost" id="btnSell" onclick="setSide('SELL')">SELL</button>
+        </div>
+        <div class="row">
+          <input id="ordQty" type="number" min="1" value="1" placeholder="Qty" />
+          <button class="ghost" onclick="sizeForBudget(1000)">₹1K</button>
+          <button class="ghost" onclick="sizeForBudget(10000)">₹10K</button>
+        </div>
+        <div class="row">
+          <button id="placeBtn" class="buy" onclick="placeOrder()">Place Mock BUY</button>
+        </div>
+        <div id="ordMsg" class="chart-meta"></div>
+      </div>
+      <div class="chat">
+        <h3>
+          <span>AI Copilot (qwen3.5:9b)</span>
+          <label style="font-size:.7rem;font-weight:400;display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <input type="checkbox" id="deepThink" /> Deep Think
+          </label>
+        </h3>
+        <div class="msgs" id="chatMsgs">
+          <div class="msg a">Select any stock on the left and ask me for bull/bear case, entry/SL/target, or portfolio risk.</div>
+        </div>
+        <div class="chat-in">
+          <input id="chatInput" placeholder="Ask about selected stock…" onkeydown="if(event.key==='Enter')sendChat()" />
+          <button id="chatBtn" onclick="sendChat()">Ask</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- PAGE 2: NEWS INTELLIGENCE -->
+<div id="page-news" class="page">
+  <div class="page-scroll">
+    <div class="panel-card">
+      <h2>📰 Market News Intelligence & AI Recommendations</h2>
+      <div class="stat-grid" id="newsStats"></div>
+      <div class="filters">
+        <select id="nImpact" onchange="loadNewsPage()">
+          <option value="">All Impact</option>
+          <option value="HIGH">HIGH Impact</option>
+          <option value="MEDIUM">MEDIUM Impact</option>
+          <option value="LOW">LOW Impact</option>
+        </select>
+        <select id="nSentiment" onchange="loadNewsPage()">
+          <option value="">All Sentiment</option>
+          <option value="POSITIVE">POSITIVE</option>
+          <option value="NEGATIVE">NEGATIVE</option>
+          <option value="NEUTRAL">NEUTRAL</option>
+        </select>
+        <input id="nSymbol" placeholder="Filter ticker (e.g. HDFCBANK)" onkeydown="if(event.key==='Enter')loadNewsPage()" />
+        <button class="ghost" onclick="loadNewsPage()">Filter</button>
+      </div>
+      <div class="news-grid" id="newsGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 3: TEST LAB -->
+<div id="page-testlab" class="page">
+  <div class="page-scroll">
+    <div class="lab-grid">
+      <div class="panel-card">
+        <h2>🧪 Manual Scan Control</h2>
+        <p class="chart-meta">Production scans run automatically every 15m during NSE hours (09:15–15:30 IST). Use these controls for testing only.</p>
+        <div class="row" style="margin-top:10px;">
+          <button onclick="labScan('full')">Run Full Market Scan</button>
+          <button class="ghost" onclick="labScan('news')">Run News-Only Scan</button>
+        </div>
+        <div id="labScanMsg" class="chart-meta" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="panel-card">
+        <h2>🖥️ 3-GPU Model Health Check</h2>
+        <p class="chart-meta">Pings all 4 decoupled models under <code>ai-inference</code> and measures live latency.</p>
+        <button id="gpuBtn" onclick="checkGpus()">Test All 3 GPUs</button>
+        <div id="gpuOut" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h2>🎯 What-If Trade Simulator (with Zerodha CNC Fees)</h2>
+      <div class="filters">
+        <input id="simSym" value="NIFTYBEES" placeholder="NSE Ticker" />
+        <input id="simBudget" type="number" value="1000" min="100" step="100" style="width:110px;" />
+        <input id="simSL" type="number" value="1.5" step="0.1" style="width:80px;" title="SL ATR multiplier" />
+        <input id="simTgt" type="number" value="3.0" step="0.1" style="width:80px;" title="Target ATR multiplier" />
+        <button onclick="runSimulate()">Simulate</button>
+      </div>
+      <div id="simOut" class="chart-meta">Enter a ticker and budget (e.g. ₹1,000) to see exact quantity, fee drag, and net profit/loss.</div>
+    </div>
+
+    <div class="panel-card">
+      <h2>📊 Strategy Backtester (vs Buy & Hold)</h2>
+      <div class="filters">
+        <input id="btSym" value="RELIANCE" placeholder="NSE Ticker" />
+        <select id="btPeriod">
+          <option value="1y">1 Year</option>
+          <option value="2y" selected>2 Years</option>
+          <option value="5y">5 Years</option>
+        </select>
+        <button onclick="runLabBacktest()">Run Backtest</button>
+      </div>
+      <div id="btOut" class="chart-meta">Backtests EMA/RSI/MACD/ATR swing rules after Zerodha CNC fees, STT, GST & DP charges.</div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+<script src="/static/news.js"></script>
+<script src="/static/test_lab.js"></script>
+</body>
+</html>

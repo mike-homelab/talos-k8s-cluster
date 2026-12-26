@@ -46,15 +46,39 @@ spec:
               value: qwen3:4b
             - name: STARTING_CASH
               value: "100000"
-            - name: SCAN_INTERVAL_SEC
+            - name: MARKET_SCAN_SEC
+              value: "900"
+            - name: OFF_HOURS_NEWS_SEC
               value: "1800"
           volumeMounts:
-            - name: app-code
-              mountPath: /app
+            - name: core
+              mountPath: /app/main.py
+              subPath: main.py
+            - name: core
+              mountPath: /app/config.py
+              subPath: config.py
+            - name: core
+              mountPath: /app/db.py
+              subPath: db.py
+            - name: services
+              mountPath: /app/services
+            - name: routers
+              mountPath: /app/routers
+            - name: static
+              mountPath: /app/static
       volumes:
-        - name: app-code
+        - name: core
           configMap:
-            name: trading-copilot-code
+            name: tc-core
+        - name: services
+          configMap:
+            name: tc-services
+        - name: routers
+          configMap:
+            name: tc-routers
+        - name: static
+          configMap:
+            name: tc-static
 ---
 apiVersion: v1
 kind: Service
@@ -68,7 +92,7 @@ spec:
     - port: 80
       targetPort: 8000
 ---
-# Exposes Trading Copilot at https://trade.tailfb3ebf.ts.net
+# Exposes Trading Terminal at https://trade.tailfb3ebf.ts.net
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

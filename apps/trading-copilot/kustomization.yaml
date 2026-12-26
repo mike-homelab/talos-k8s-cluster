@@ -7,9 +7,34 @@ resources:
   - ollama.yaml
   - deployment.yaml
 configMapGenerator:
-  - name: trading-copilot-code
+  - name: tc-core
     files:
       - app/main.py
-      - app/index.html
+      - app/config.py
+      - app/db.py
+  - name: tc-services
+    files:
+      - app/services/__init__.py
+      - app/services/fees.py
+      - app/services/indicators.py
+      - app/services/ai_clients.py
+      - app/services/news.py
+      - app/services/scanner.py
+      - app/services/backtester.py
+  - name: tc-routers
+    files:
+      - app/routers/__init__.py
+      - app/routers/dashboard.py
+      - app/routers/orders.py
+      - app/routers/news.py
+      - app/routers/test_lab.py
+      - app/routers/chat.py
+  - name: tc-static
+    files:
+      - app/static/index.html
+      - app/static/styles.css
+      - app/static/app.js
+      - app/static/news.js
+      - app/static/test_lab.js
 generatorOptions:
   disableNameSuffixHash: true
